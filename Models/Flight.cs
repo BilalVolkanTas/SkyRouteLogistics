@@ -8,7 +8,7 @@ namespace SkyRouteLogistics.Models
         public int Id { get; set; }
 
         [Required(ErrorMessage = "Uçuş numarası zorunludur.")]
-        [RegularExpression(@"^[A-Z0-9]{2}-?\d{1,4}$", ErrorMessage = "Uçuş numarası TK1920 biçiminde olmalıdır.")]
+        [RegularExpression(@"^(?!\d{2})[A-Z0-9]{2}-?\d{1,4}$", ErrorMessage = "Uçuş numarası TK1920 biçiminde olmalıdır.")]
         [Display(Name = "Uçuş No")]
         public string FlightNumber { get; set; }
 
