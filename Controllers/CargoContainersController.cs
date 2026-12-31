@@ -21,8 +21,11 @@ namespace SkyRouteLogistics.Controllers
         // GET: CargoContainers
         public async Task<IActionResult> Index()
         {
-            var appDbContext = _context.CargoContainers.Include(c => c.Flight);
-            return View(await appDbContext.ToListAsync());
+            return View(await _context.CargoContainers
+                .AsNoTracking()
+                .Include(c => c.Flight)
+                .OrderBy(c => c.ContainerCode)
+                .ToListAsync());
         }
 
         // GET: CargoContainers/Details/5
@@ -45,25 +48,29 @@ namespace SkyRouteLogistics.Controllers
         }
 
         // GET: CargoContainers/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["FlightId"] = new SelectList(_context.Flights, "Id", "Departure");
+            await LoadFlightsAsync();
             return View();
         }
 
         // POST: CargoContainers/Create
-        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,ContainerCode,Weight,ContentDescription,FlightId")] CargoContainer cargoContainer)
         {
+            if (!await _context.Flights.AnyAsync(f => f.Id == cargoContainer.FlightId))
+            {
+                ModelState.AddModelError(nameof(CargoContainer.FlightId), "Geçerli bir uçuş seçin.");
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(cargoContainer);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["FlightId"] = new SelectList(_context.Flights, "Id", "Departure", cargoContainer.FlightId);
+            await LoadFlightsAsync(cargoContainer.FlightId);
             return View(cargoContainer);
         }
 
@@ -80,7 +87,7 @@ namespace SkyRouteLogistics.Controllers
             {
                 return NotFound();
             }
-            ViewData["FlightId"] = new SelectList(_context.Flights, "Id", "Departure", cargoContainer.FlightId);
+            await LoadFlightsAsync(cargoContainer.FlightId);
             return View(cargoContainer);
         }
 
@@ -92,6 +99,11 @@ namespace SkyRouteLogistics.Controllers
             if (id != cargoContainer.Id)
             {
                 return NotFound();
+            }
+
+            if (!await _context.Flights.AnyAsync(f => f.Id == cargoContainer.FlightId))
+            {
+                ModelState.AddModelError(nameof(CargoContainer.FlightId), "Geçerli bir uçuş seçin.");
             }
 
             if (ModelState.IsValid)
@@ -114,7 +126,7 @@ namespace SkyRouteLogistics.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["FlightId"] = new SelectList(_context.Flights, "Id", "Departure", cargoContainer.FlightId);
+            await LoadFlightsAsync(cargoContainer.FlightId);
             return View(cargoContainer);
         }
 
@@ -150,6 +162,16 @@ namespace SkyRouteLogistics.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task LoadFlightsAsync(int? selectedId = null)
+        {
+            var flights = await _context.Flights
+                .AsNoTracking()
+                .OrderBy(f => f.FlightNumber)
+                .Select(f => new { f.Id, Label = f.FlightNumber + " · " + f.Departure + " → " + f.Destination })
+                .ToListAsync();
+            ViewData["FlightId"] = new SelectList(flights, "Id", "Label", selectedId);
         }
 
         private bool CargoContainerExists(int id)

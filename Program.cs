@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using SkyRouteLogistics.Models;
+
 var builder = WebApplication.CreateBuilder(args);
-// PostgreSQL bağlantı köprüsünü sisteme kaydediyoruz
-builder.Services.AddDbContext<SkyRouteLogistics.Models.AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -13,7 +13,6 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    
     app.UseHsts();
 }
 

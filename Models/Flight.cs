@@ -4,19 +4,22 @@ namespace SkyRouteLogistics.Models
 {
     public class Flight
     {
-        [Key] 
+        [Key]
         public int Id { get; set; }
 
-        [Required]
-        public string FlightNumber { get; set; } // Örn: TK-1920
+        [Required(ErrorMessage = "Uçuş numarası zorunludur.")]
+        [RegularExpression(@"^(?!\d{2})[A-Z0-9]{2}-?\d{1,4}$", ErrorMessage = "Uçuş numarası TK1920 biçiminde olmalıdır.")]
+        [Display(Name = "Uçuş No")]
+        public string FlightNumber { get; set; }
 
-        [Required]
-        public string Departure { get; set; } // Kalkış: İstanbul
+        [Required(ErrorMessage = "Kalkış noktası zorunludur.")]
+        [Display(Name = "Kalkış")]
+        public string Departure { get; set; }
 
-        [Required]
-        public string Destination { get; set; } // Varış: Londra
+        [Required(ErrorMessage = "Varış noktası zorunludur.")]
+        [Display(Name = "Varış")]
+        public string Destination { get; set; }
 
-        // İlişki: Bir uçuşa birden fazla kargo yüklenebilir (One-to-Many)
         public List<CargoContainer> CargoContainers { get; set; }
     }
 }

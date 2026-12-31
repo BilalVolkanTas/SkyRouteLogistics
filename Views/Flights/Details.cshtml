@@ -1,36 +1,38 @@
-@model SkyRouteLogistics.Models.Flight
-
+@model Flight
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Uçuş detayı";
 }
 
-<h1>Details</h1>
+<h1 class="h3 mb-4">@ViewData["Title"]</h1>
 
-<div>
-    <h4>Flight</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FlightNumber)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FlightNumber)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Departure)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Departure)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Destination)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Destination)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FlightNumber)</dt>
+    <dd class="col-sm-9">@Html.DisplayFor(m => m.FlightNumber)</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Departure)</dt>
+    <dd class="col-sm-9">@Html.DisplayFor(m => m.Departure)</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Destination)</dt>
+    <dd class="col-sm-9">@Html.DisplayFor(m => m.Destination)</dd>
+</dl>
+
+<h2 class="h5 mt-4">Kargo konteynerleri</h2>
+@if (Model.CargoContainers.Count == 0)
+{
+    <p class="text-muted">Bu uçuşa atanmış konteyner yok.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr><th>Kod</th><th>İçerik</th><th class="text-end">Ağırlık (kg)</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var c in Model.CargoContainers.OrderBy(c => c.ContainerCode))
+        {
+            <tr><td>@c.ContainerCode</td><td>@c.ContentDescription</td><td class="text-end">@c.Weight.ToString("N0", new System.Globalization.CultureInfo("tr-TR"))</td></tr>
+        }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+<a asp-action="Index" class="btn btn-link">Listeye dön</a>
