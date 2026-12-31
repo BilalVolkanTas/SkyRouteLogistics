@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SkyRouteLogistics.Models;
 
@@ -21,7 +20,7 @@ namespace SkyRouteLogistics.Controllers
         // GET: Flights
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Flights.ToListAsync());
+            return View(await _context.Flights.AsNoTracking().OrderBy(f => f.FlightNumber).ToListAsync());
         }
 
         // GET: Flights/Details/5
@@ -33,6 +32,7 @@ namespace SkyRouteLogistics.Controllers
             }
 
             var flight = await _context.Flights
+                .Include(f => f.CargoContainers)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (flight == null)
             {
@@ -120,6 +120,7 @@ namespace SkyRouteLogistics.Controllers
             }
 
             var flight = await _context.Flights
+                .Include(f => f.CargoContainers)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (flight == null)
             {

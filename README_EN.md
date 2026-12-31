@@ -1,243 +1,86 @@
-# ✈️ SkyRoute Logistics
+# SkyRoute Logistics
 
-**Airline Cargo and Flight Management System** · [Türkçe](README.md)
+[![CI](https://github.com/BilalVolkanTas/SkyRouteLogistics/actions/workflows/ci.yml/badge.svg)](https://github.com/BilalVolkanTas/SkyRouteLogistics/actions/workflows/ci.yml)
 
-SkyRoute Logistics is a web-based logistics management application designed to manage airline flights and cargo containers through a centralized management interface.
+A web application for managing flights and the cargo containers assigned to them, built with ASP.NET Core MVC, Entity Framework Core and PostgreSQL. The interface is in Turkish. · [Türkçe](README.md)
 
-The project was developed using **ASP.NET Core MVC, REST API, Entity Framework Core, and PostgreSQL**.
+![Flight board](docs/pano.png)
 
-## 🚀 Features
+## Features
 
-### ✈️ Flight Management
+- Create, edit and delete flights and cargo containers
+- Assign containers to flights and see the total load per flight
+- REST API that serves flight data as JSON
+- Form validation on the server and in the browser
+- Automatic build and tests on every change (GitHub Actions)
 
-- Create flight records
-- View flight information
-- Edit existing flight records
-- Delete flight records
-- Access flight data through a REST API
+![Cargo containers](docs/kargo.png)
 
-### 📦 Cargo Container Management
+## Technologies
 
-- Create cargo container records
-- Assign cargo containers to flights
-- View container information
-- Edit cargo records
-- Delete cargo records
+C# · .NET 10 · ASP.NET Core MVC · Entity Framework Core · PostgreSQL · Bootstrap · xUnit
 
-### 🔌 REST API
+## Setup
 
-The project includes a REST API for retrieving flight data.
+Requires the .NET 10 SDK and PostgreSQL. The connection string is kept on your own machine with .NET User Secrets, not in `appsettings.json`.
 
-```http
-GET /api/flights
+```bash
+git clone https://github.com/BilalVolkanTas/SkyRouteLogistics.git
+cd SkyRouteLogistics
+
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
+
+dotnet tool install --global dotnet-ef
+dotnet ef database update
+dotnet run --launch-profile http
 ```
 
-The endpoint returns flight records in JSON format and can be consumed by frontend applications or other services.
+The application opens at `http://localhost:5089`.
 
-## 🏗️ Architecture
+## API
 
-The application follows an **ASP.NET Core MVC** based layered project structure.
-
-```text
-SkyRouteLogistics
-│
-├── Controllers
-│   ├── FlightsController
-│   ├── CargoContainersController
-│   └── FlightsApiController
-│
-├── Models
-│   ├── Flight
-│   ├── CargoContainer
-│   └── AppDbContext
-│
-├── Views
-│   ├── Flights
-│   ├── CargoContainers
-│   └── Home
-│
-├── Migrations
-│
-└── Program.cs
-```
-
-The project uses:
-
-- ASP.NET Core MVC
-- REST API
-- Entity Framework Core
-- Code First approach
-- Dependency Injection
-- PostgreSQL
-
-## 🛠️ Technologies
-
-### Backend
-
-- C#
-- ASP.NET Core
-- ASP.NET Core MVC
-- ASP.NET Core Web API
-
-### Database
-
-- PostgreSQL
-- Entity Framework Core
-- Entity Framework Core Migrations
-- Npgsql
-
-### Development Tools
-
-- Visual Studio
-- .NET CLI
-- Git
-- GitHub
-
-## 🗄️ Database
-
-**PostgreSQL** is used as the primary database.
-
-Entity Framework Core is used as the ORM, while the database schema is managed through the **Code First Migration** approach.
-
-### Main Models
-
-- `Flight`
-- `CargoContainer`
-
-The relationship between flights and cargo containers allows cargo records to be associated with specific flights.
-
-## 🔌 API
-
-### Get Flights
-
-```http
-GET /api/flights
-```
-
-Returns the available flight records in JSON format.
-
-Example:
+| Request | Description |
+|---|---|
+| `GET /api/flights` | All flights with container count and total load (kg) |
+| `GET /api/flights/{id}` | One flight with its containers; `404` if it does not exist |
 
 ```json
 [
   {
     "id": 1,
-    "flightNumber": "TK123",
-    "departure": "Ankara",
-    "destination": "Istanbul"
+    "flightNumber": "TK1920",
+    "departure": "İstanbul",
+    "destination": "Londra",
+    "containerCount": 2,
+    "totalWeight": 2100
   }
 ]
 ```
 
-> The returned fields may vary depending on the current `Flight` model.
-
-## ⚙️ Installation
-
-### 1. Clone the repository
+## Tests
 
 ```bash
-git clone https://github.com/BilalVolkanTas/SkyRouteLogistics.git
-cd SkyRouteLogistics
+dotnet test tests/SkyRouteLogistics.Tests
 ```
 
-### 2. Configure the database
-
-Do not write credentials into `appsettings.json`. Keep them on your own machine with .NET User Secrets:
-
-```bash
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
-```
-
-### 3. Restore dependencies
-
-```bash
-dotnet restore
-```
-
-### 4. Apply database migrations
-
-```bash
-dotnet tool install --global dotnet-ef
-dotnet ef database update
-```
-
-### 5. Run the application
-
-```bash
-dotnet run
-```
-
-The application will run at the URL provided by the .NET CLI.
-
-## 📁 Project Structure
+## Project structure
 
 ```text
-SkyRouteLogistics/
-│
-├── Controllers/
-│   ├── CargoContainersController.cs
-│   ├── FlightsApiController.cs
-│   ├── FlightsController.cs
-│   └── HomeController.cs
-│
-├── Models/
-│   ├── AppDbContext.cs
-│   ├── CargoContainer.cs
-│   ├── Flight.cs
-│   └── ErrorViewModel.cs
-│
-├── Migrations/
-│
-├── Views/
-│   ├── CargoContainers/
-│   ├── Flights/
-│   ├── Home/
-│   └── Shared/
-│
-├── Program.cs
-├── appsettings.json
-└── SkyRouteLogistics.csproj
+Controllers/   MVC and API controllers
+Dtos/          API response models
+Models/        Data models and DbContext
+Migrations/    Database migrations
+Views/         Razor views
+tests/         xUnit tests
 ```
 
-## 🎯 What I Practiced
+## Next steps
 
-This project provided practical experience with:
+- User login and role-based authorization
+- Filtering and pagination for flights
+- Running with Docker
 
-- ASP.NET Core MVC development
-- REST API development
-- Entity Framework Core
-- Code First database design
-- Entity relationships
-- Database migrations
-- PostgreSQL integration
-- Dependency Injection
-- CRUD operations
-- Git and GitHub workflow
-
-## 🔮 Future Improvements
-
-Possible future improvements include:
-
-- Authentication and Authorization
-- Role-based access control
-- Advanced flight filtering
-- Pagination and sorting
-- DTO-based API responses
-- Improved validation
-- Centralized error handling
-- Automated testing
-- Docker containerization
-
-## 👨‍💻 Developer
-
-**Bilal Volkan Taş**
-
-Computer Engineering Student  
-İskenderun Technical University
-
-[GitHub](https://github.com/BilalVolkanTas)
-
-## 📄 License
+## License
 
 All rights reserved. See [LICENSE](LICENSE).

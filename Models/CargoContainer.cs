@@ -8,20 +8,24 @@ namespace SkyRouteLogistics.Models
         [Key]
         public int Id { get; set; }
 
-        [Required]
-        public string ContainerCode { get; set; } // Örn: CNT-5532
+        [Required(ErrorMessage = "Konteyner kodu zorunludur.")]
+        [Display(Name = "Konteyner Kodu")]
+        public string ContainerCode { get; set; }
 
-        [Required]
-        public double Weight { get; set; } // Ağırlık
+        [Required(ErrorMessage = "Ağırlık zorunludur.")]
+        [Range(1, 100000, ErrorMessage = "Ağırlık 1 ile 100.000 kg arasında olmalıdır.")]
+        [Display(Name = "Ağırlık (kg)")]
+        public double Weight { get; set; }
 
-        [Required]
-        public string ContentDescription { get; set; } // Kargo İçeriği
+        [Required(ErrorMessage = "İçerik açıklaması zorunludur.")]
+        [Display(Name = "İçerik")]
+        public string ContentDescription { get; set; }
 
-       
-        // Her kargo bir uçuşa ait olmak zorundadır.
+        [Display(Name = "Uçuş")]
         public int FlightId { get; set; }
-        
+
         [ForeignKey("FlightId")]
+        [Display(Name = "Uçuş")]
         public Flight Flight { get; set; }
     }
 }

@@ -1,243 +1,86 @@
-# ✈️ SkyRoute Logistics
+# SkyRoute Logistics
 
-**Havayolu Kargo ve Uçuş Yönetim Sistemi** · [English](README_EN.md)
+[![CI](https://github.com/BilalVolkanTas/SkyRouteLogistics/actions/workflows/ci.yml/badge.svg)](https://github.com/BilalVolkanTas/SkyRouteLogistics/actions/workflows/ci.yml)
 
-SkyRoute Logistics, havayolu uçuşlarının ve kargo konteynerlerinin merkezi bir yönetim arayüzü üzerinden yönetilmesini sağlayan web tabanlı bir lojistik uygulamasıdır.
+Uçuşları ve bu uçuşlara atanan kargo konteynerlerini yönetmek için geliştirilmiş web uygulaması. ASP.NET Core MVC, Entity Framework Core ve PostgreSQL kullanır. · [English](README_EN.md)
 
-Proje; **ASP.NET Core MVC, REST API, Entity Framework Core ve PostgreSQL** teknolojileri kullanılarak geliştirilmiştir.
+![Uçuş panosu](docs/pano.png)
 
-## 🚀 Özellikler
+## Özellikler
 
-### ✈️ Uçuş Yönetimi
+- Uçuş ve kargo konteyneri ekleme, düzenleme, silme
+- Konteynerleri uçuşlara atama ve uçuş başına toplam yükü görme
+- Uçuş verilerini JSON olarak sunan REST API
+- Sunucu ve tarayıcı tarafında form doğrulama
+- Her değişiklikte otomatik derleme ve test (GitHub Actions)
 
-* Uçuş kayıtları oluşturma
-* Uçuş bilgilerini görüntüleme
-* Mevcut uçuş kayıtlarını düzenleme
-* Uçuş kayıtlarını silme
-* Uçuş verilerine REST API üzerinden erişme
+![Kargo konteynerleri](docs/kargo.png)
 
-### 📦 Kargo Konteyner Yönetimi
+## Teknolojiler
 
-* Kargo konteyneri oluşturma
-* Kargo konteynerlerini uçuşlara atama
-* Konteyner bilgilerini görüntüleme
-* Kargo kayıtlarını düzenleme
-* Kargo kayıtlarını silme
+C# · .NET 10 · ASP.NET Core MVC · Entity Framework Core · PostgreSQL · Bootstrap · xUnit
 
-### 🔌 REST API
+## Kurulum
 
-Projede uçuş verilerini JSON formatında sunan bir REST API bulunmaktadır.
+.NET 10 SDK ve PostgreSQL gerekir. Bağlantı bilgisi `appsettings.json` yerine .NET User Secrets ile yalnızca kendi bilgisayarınızda saklanır.
 
-```http
-GET /api/flights
+```bash
+git clone https://github.com/BilalVolkanTas/SkyRouteLogistics.git
+cd SkyRouteLogistics
+
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
+
+dotnet tool install --global dotnet-ef
+dotnet ef database update
+dotnet run --launch-profile http
 ```
 
-Bu endpoint, mevcut uçuş kayıtlarını JSON formatında döndürür ve frontend uygulamaları veya diğer servisler tarafından kullanılabilir.
+Uygulama `http://localhost:5089` adresinde açılır.
 
-## 🏗️ Mimari
+## API
 
-Uygulama, **ASP.NET Core MVC** tabanlı katmanlı bir proje yapısı kullanmaktadır.
-
-```text
-SkyRouteLogistics
-│
-├── Controllers
-│   ├── FlightsController
-│   ├── CargoContainersController
-│   └── FlightsApiController
-│
-├── Models
-│   ├── Flight
-│   ├── CargoContainer
-│   └── AppDbContext
-│
-├── Views
-│   ├── Flights
-│   ├── CargoContainers
-│   └── Home
-│
-├── Migrations
-│
-└── Program.cs
-```
-
-Projede kullanılan temel yaklaşımlar:
-
-* ASP.NET Core MVC
-* REST API
-* Entity Framework Core
-* Code First
-* Dependency Injection
-* PostgreSQL
-
-## 🛠️ Kullanılan Teknolojiler
-
-### Backend
-
-* C#
-* ASP.NET Core
-* ASP.NET Core MVC
-* ASP.NET Core Web API
-
-### Veritabanı
-
-* PostgreSQL
-* Entity Framework Core
-* Entity Framework Core Migrations
-* Npgsql
-
-### Geliştirme Araçları
-
-* Visual Studio
-* .NET CLI
-* Git
-* GitHub
-
-## 🗄️ Veritabanı
-
-Projenin ana veritabanı olarak **PostgreSQL** kullanılmaktadır.
-
-Entity Framework Core, ORM olarak kullanılmakta ve veritabanı şeması **Code First Migration** yaklaşımıyla yönetilmektedir.
-
-### Temel Modeller
-
-* `Flight`
-* `CargoContainer`
-
-Uçuş ve kargo konteynerleri arasındaki ilişki sayesinde kargo kayıtları belirli uçuşlarla ilişkilendirilebilmektedir.
-
-## 🔌 API
-
-### Uçuşları Getirme
-
-```http
-GET /api/flights
-```
-
-Uygulamadaki mevcut uçuş kayıtlarını JSON formatında döndürür.
-
-Örnek:
+| İstek | Açıklama |
+|---|---|
+| `GET /api/flights` | Tüm uçuşlar, konteyner sayısı ve toplam yük (kg) |
+| `GET /api/flights/{id}` | Tek uçuş ve konteynerleri; kayıt yoksa `404` |
 
 ```json
 [
   {
     "id": 1,
-    "flightNumber": "TK123",
-    "departure": "Ankara",
-    "destination": "Istanbul"
+    "flightNumber": "TK1920",
+    "departure": "İstanbul",
+    "destination": "Londra",
+    "containerCount": 2,
+    "totalWeight": 2100
   }
 ]
 ```
 
-> Dönen alanlar mevcut `Flight` modeline göre değişebilir.
-
-## ⚙️ Kurulum
-
-### 1. Repository'yi klonlayın
+## Testler
 
 ```bash
-git clone https://github.com/BilalVolkanTas/SkyRouteLogistics.git
-cd SkyRouteLogistics
+dotnet test tests/SkyRouteLogistics.Tests
 ```
 
-### 2. Veritabanı bağlantısını yapılandırın
-
-Bağlantı bilgisini `appsettings.json` dosyasına yazmayın; .NET User Secrets ile yalnızca kendi bilgisayarınızda saklayın:
-
-```bash
-dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
-```
-
-### 3. Bağımlılıkları yükleyin
-
-```bash
-dotnet restore
-```
-
-### 4. Migration'ları uygulayın
-
-```bash
-dotnet tool install --global dotnet-ef
-dotnet ef database update
-```
-
-### 5. Uygulamayı çalıştırın
-
-```bash
-dotnet run
-```
-
-Uygulama, .NET CLI tarafından belirtilen adres üzerinden çalışacaktır.
-
-## 📁 Proje Yapısı
+## Proje yapısı
 
 ```text
-SkyRouteLogistics/
-│
-├── Controllers/
-│   ├── CargoContainersController.cs
-│   ├── FlightsApiController.cs
-│   ├── FlightsController.cs
-│   └── HomeController.cs
-│
-├── Models/
-│   ├── AppDbContext.cs
-│   ├── CargoContainer.cs
-│   ├── Flight.cs
-│   └── ErrorViewModel.cs
-│
-├── Migrations/
-│
-├── Views/
-│   ├── CargoContainers/
-│   ├── Flights/
-│   ├── Home/
-│   └── Shared/
-│
-├── Program.cs
-├── appsettings.json
-└── SkyRouteLogistics.csproj
+Controllers/   MVC ve API controller sınıfları
+Dtos/          API yanıt modelleri
+Models/        Veri modelleri ve DbContext
+Migrations/    Veritabanı migration dosyaları
+Views/         Razor sayfaları
+tests/         xUnit testleri
 ```
 
-## 🎯 Proje ile Kazanılan Deneyimler
+## Sonraki adımlar
 
-Bu proje geliştirilirken aşağıdaki konularda pratik deneyim kazanılmıştır:
+- Kullanıcı girişi ve rol bazlı yetkilendirme
+- Uçuşlarda filtreleme ve sayfalama
+- Docker ile çalıştırma
 
-* ASP.NET Core MVC geliştirme
-* REST API geliştirme
-* Entity Framework Core
-* Code First veritabanı tasarımı
-* Entity ilişkileri
-* Database Migration yönetimi
-* PostgreSQL entegrasyonu
-* Dependency Injection
-* CRUD işlemleri
-* Git ve GitHub kullanımı
-
-## 🔮 Gelecekte Yapılabilecek Geliştirmeler
-
-Projeye ilerleyen aşamalarda aşağıdaki özellikler eklenebilir:
-
-* Authentication ve Authorization
-* Rol tabanlı yetkilendirme
-* Gelişmiş uçuş filtreleme
-* Pagination ve sorting
-* DTO tabanlı API yapısı
-* Gelişmiş validation
-* Merkezi hata yönetimi
-* Otomatik testler
-* Docker containerization
-
-## 👨‍💻 Geliştirici
-
-**Bilal Volkan Taş**
-
-Computer Engineering Student
-İskenderun Teknik Üniversitesi
-
-[GitHub](https://github.com/BilalVolkanTas)
-
-## 📄 Lisans
+## Lisans
 
 Tüm hakları saklıdır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.
