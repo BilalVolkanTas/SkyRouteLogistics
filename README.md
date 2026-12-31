@@ -1,6 +1,6 @@
 # ✈️ SkyRoute Logistics
 
-**Havayolu Kargo ve Uçuş Yönetim Sistemi**
+**Havayolu Kargo ve Uçuş Yönetim Sistemi** · [English](README_EN.md)
 
 SkyRoute Logistics, havayolu uçuşlarının ve kargo konteynerlerinin merkezi bir yönetim arayüzü üzerinden yönetilmesini sağlayan web tabanlı bir lojistik uygulamasıdır.
 
@@ -123,6 +123,7 @@ Uygulamadaki mevcut uçuş kayıtlarını JSON formatında döndürür.
   {
     "id": 1,
     "flightNumber": "TK123",
+    "departure": "Ankara",
     "destination": "Istanbul"
   }
 ]
@@ -141,15 +142,12 @@ cd SkyRouteLogistics
 
 ### 2. Veritabanı bağlantısını yapılandırın
 
-`appsettings.json` içerisindeki PostgreSQL bağlantı bilgisini kendi ortamınıza göre düzenleyin.
+Bağlantı bilgisini `appsettings.json` dosyasına yazmayın; .NET User Secrets ile yalnızca kendi bilgisayarınızda saklayın:
 
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Host=YOUR_HOST;Database=YOUR_DATABASE;Username=YOUR_USERNAME;Password=YOUR_PASSWORD;Port=5432;SSL Mode=Require;Trust Server Certificate=true"
-}
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
 ```
-
-> Gerçek veritabanı şifrelerini repository içerisinde paylaşmayın.
 
 ### 3. Bağımlılıkları yükleyin
 
@@ -160,6 +158,7 @@ dotnet restore
 ### 4. Migration'ları uygulayın
 
 ```bash
+dotnet tool install --global dotnet-ef
 dotnet ef database update
 ```
 
@@ -238,3 +237,7 @@ Computer Engineering Student
 İskenderun Teknik Üniversitesi
 
 [GitHub](https://github.com/BilalVolkanTas)
+
+## 📄 Lisans
+
+Tüm hakları saklıdır. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.

@@ -1,6 +1,6 @@
 # ✈️ SkyRoute Logistics
 
-**Airline Cargo and Flight Management System**
+**Airline Cargo and Flight Management System** · [Türkçe](README.md)
 
 SkyRoute Logistics is a web-based logistics management application designed to manage airline flights and cargo containers through a centralized management interface.
 
@@ -123,6 +123,7 @@ Example:
   {
     "id": 1,
     "flightNumber": "TK123",
+    "departure": "Ankara",
     "destination": "Istanbul"
   }
 ]
@@ -141,15 +142,12 @@ cd SkyRouteLogistics
 
 ### 2. Configure the database
 
-Open `appsettings.json` and configure the PostgreSQL connection string according to your environment.
+Do not write credentials into `appsettings.json`. Keep them on your own machine with .NET User Secrets:
 
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Host=YOUR_HOST;Database=YOUR_DATABASE;Username=YOUR_USERNAME;Password=YOUR_PASSWORD;Port=5432;SSL Mode=Require;Trust Server Certificate=true"
-}
+```bash
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=skyroute;Username=postgres;Password=YOUR_PASSWORD;Port=5432"
 ```
-
-> Never commit real database credentials to a public repository.
 
 ### 3. Restore dependencies
 
@@ -160,6 +158,7 @@ dotnet restore
 ### 4. Apply database migrations
 
 ```bash
+dotnet tool install --global dotnet-ef
 dotnet ef database update
 ```
 
@@ -238,3 +237,7 @@ Computer Engineering Student
 İskenderun Technical University
 
 [GitHub](https://github.com/BilalVolkanTas)
+
+## 📄 License
+
+All rights reserved. See [LICENSE](LICENSE).
